@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 브라우저 자체의 강제 다크모드를 방지하고 라이트 모드로 고정하기 위한 표준 메타 태그 -->
+<meta name="color-scheme" content="light">
+<title>우리반 몰입 스터디 2-2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* 다크모드 강제 적용을 방지하기 위한 루트 색상 스키마 고정 */
+:root {
+  color-scheme: light !important;
+}
+
+body {
+font-family: 'Noto Sans KR', 'Poppins', sans-serif;
+transition: background-color 0.5s ease, color 0.3s ease;
+overflow-x: hidden;
+/* 심플하면서 고급스러운 어두운 밤하늘 그라데이션 */
+background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1a103c 100%) !important;
+color: #f8fafc !important;
+}
+
+/* 우리반 몰입 스터디 2-2 테마 그라데이션 */
+.theme-sky-light {
+background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1a103c 100%) !important;
+color: #f8fafc !important;
+}
+
+/* 글래스모피즘 효과 */
+.glass-card {
+background: rgba(255, 255, 255, 0.08) !important;
+backdrop-filter: blur(16px) !important;
+-webkit-backdrop-filter: blur(16px) !important;
+border: 1px solid rgba(255, 255, 255, 0.12) !important;
+box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+color: #f1f5f9 !important;
+}
+
+/* 구름 배경 데코레이션 */
+.cloud {
+position: absolute;
+background: rgba(255, 255, 255, 0.15);
+border-radius: 100px;
+filter: blur(4px);
+animation: moveCloud linear infinite;
+pointer-events: none;
+z-index: 1;
+}
+.cloud::before, .cloud::after {
+content: '';
+position: absolute;
+background: rgba(255, 255, 255, 0.15);
+border-radius: 50%;
+}
+.cloud::before {
+width: 50px;
+height: 50px;
+top: -20px;
+left: 15px;
+}
+.cloud::after {
+width: 70px;
+height: 70px;
+top: -35px;
+right: 15px;
+}
+@keyframes moveCloud {
+0% { transform: translateX(-150px); }
+100% { transform: translateX(calc(100vw + 150px)); }
+}
+
+/* 탭 콘텐츠 화면 전환 */
+.tab-content {
+display: none;
+}
+.tab-content.active {
+display: block;
+animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* 터치 반응 버튼 */
+.btn-active-scale:active {
+transform: scale(0.95);
+}
+
+/* 알림 팝업 애니메이션 */
+.pop-animation {
+animation: popupScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popupScale {
+from { transform: scale(0.8); opacity: 0; }
+to { transform: scale(1); opacity: 1; }
+}
+
+/* 팁이나 효과 파티클 */
+.particle {
+position: absolute;
+pointer-events: none;
+background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+border-radius: 50%;
+animation: floatUp 3s ease-out forwards;
+}
+
+@keyframes floatUp {
+0% { transform: translateY(0) scale(0.5); opacity: 1; }
+100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+}
+</style>
+</head>
+<body class="theme-sky-light min-h-screen relative pb-24 md:pb-8 flex flex-col items-center">
+
+<!-- 배경 구름 요소 -->
+<div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+<div class="cloud w-32 h-10 top-12" style="animation-duration: 45s; animation-delay: -5s;"></div>
+<div class="cloud w-40 h-12 top-28" style="animation-duration: 60s; animation-delay: -25s;"></div>
+<div class="cloud w-28 h-8 top-44" style="animation-duration: 35s; animation-delay: -10s;"></div>
+</div>
+
+<audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-84.wav" preload="auto"></audio>
+<audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+
+<!-- 로그인 화면 (Google 로그인 연동) -->
+<div id="loginGateScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center p-4">
+<div class="glass-card rounded-3xl max-w-md w-full p-8 text-center shadow-2xl relative overflow-hidden pop-animation">
+<div class="text-4xl text-sky-400 mb-3"><i class="fa-solid fa-graduation-cap"></i></div>
+<h2 class="text-2xl font-black text-white mb-2">우리반 몰입 스터디 2-2</h2>
+<p class="text-sm text-slate-300 mb-6 font-medium">Google 계정으로 로그인하여 스터디에 참여해 보세요.</p>
+
+<div class="space-y-3">
+<button onclick="promptStudentPassword()" class="btn-active-scale w-full bg-white hover:bg-slate-50 text-slate-800 font-bold text-lg py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-3 border border-slate-200">
+<i class="fa-brands fa-google text-red-500 text-xl"></i>
+<span>학생 Google 로그인</span>
+</button>
+
+<button onclick="promptAdminPassword()" class="btn-active-scale w-full bg-slate-800/80 hover:bg-slate-900 text-white font-bold text-base py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 border border-slate-700 shadow-md">
+<i class="fa-solid fa-user-shield text-amber-400"></i>
+<span>관리자 로그인</span>
+</button>
+</div>
+
+<div class="mt-6 text-xs text-slate-700 space-y-1">
+<p>학생용 등록 학번: <span class="font-bold text-white">20201</span> ~ <span class="font-bold text-white">20235</span></p>
+<p class="text-slate-500">학번(비밀번호)을 선제 확인한 후 구글 로그인이 승인됩니다.</p>
+</div>
+</div>
+</div>
+
+<!-- 학생 학번(비밀번호) 입력 모달 -->
+<div id="studentPasswordModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span class="text-5xl block mb-3 text-sky-400"><i class="fa-solid fa-user-lock"></i></span>
+<h3 class="text-xl font-bold text-white mb-2">학생 인증</h3>
+<p class="text-sm text-slate-300 mb-4">본인의 학번 5자리를 정확히 입력해 주세요.</p>
+<input type="password" id="studentPasswordInput" maxlength="5" class="w-full text-center p-3 rounded-xl bg-white/60 border border-slate-300 text-2xl font-black tracking-widest text-white outline-none focus:ring-4 focus:ring-sky-200 mb-6" placeholder="202•" onkeydown="if(event.key === 'Enter') submitStudentPassword()">
+<div class="flex gap-2 justify-center">
+<button onclick="closeStudentPasswordModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-6 rounded-xl transition-all">취소</button>
+<button onclick="submitStudentPassword()" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">확인</button>
+</div>
+</div>
+</div>
+
+<!-- 관리자 비밀번호 확인 모달 -->
+<div id="adminPasswordModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span class="text-5xl block mb-3 text-amber-500"><i class="fa-solid fa-lock"></i></span>
+<h3 class="text-xl font-bold text-white mb-2">관리자 암호화 인증</h3>
+<p class="text-sm text-slate-300 mb-4">관리자 권한 승인을 위해 발급된 보안 비밀번호를 입력해 주세요.</p>
+<input type="password" id="adminPasswordInput" class="w-full text-center p-3 rounded-xl bg-white/40 border border-slate-300 text-2xl font-black tracking-widest text-white outline-none focus:ring-4 focus:ring-sky-200 mb-6" placeholder="•••••••••" onkeydown="if(event.key === 'Enter') submitAdminPassword()">
+<div class="flex gap-2 justify-center">
+<button onclick="closeAdminPasswordModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-6 rounded-xl transition-all">취소</button>
+<button onclick="submitAdminPassword()" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">확인</button>
+</div>
+</div>
+</div>
+
+<!-- 메인 애플리케이션 화면 -->
+<main id="mainApp" class="w-full max-w-4xl px-4 py-6 z-10 flex-grow flex flex-col hidden">
+
+<header class="glass-card rounded-3xl p-6 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
+<div class="flex items-center gap-4 w-full md:w-auto">
+<div class="relative">
+<img id="userProfilePic" src="" alt="Profile" class="w-14 h-14 rounded-full border-2 border-white shadow-md hidden">
+<div id="userProfileFallback" class="bg-slate-800 p-3.5 rounded-full shadow-inner text-2xl text-sky-400 w-14 h-14 flex items-center justify-center">
+<i class="fa-solid fa-user"></i>
+</div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="text-xl font-bold tracking-tight text-white" id="userGreeting">안녕하세요!</h1>
+<span id="roleBadge" class="bg-teal-500 text-white text-xs px-2.5 py-0.5 rounded-full font-semibold">학생</span>
+</div>
+<p class="text-xs text-slate-300 mt-1" id="headerDate">오늘 날짜 로딩 중...</p>
+<p class="text-sm font-semibold text-sky-300 mt-0.5" id="headerClock">시간 로딩 중...</p>
+</div>
+</div>
+
+<div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
+<div id="headerPointsContainer" class="bg-amber-500/20 text-amber-300 px-4 py-2 rounded-full font-bold flex items-center gap-2 border border-amber-500/30">
+<i class="fa-solid fa-coins text-amber-500"></i>
+<span>포인트:</span>
+<span id="headerPoints">0</span> <span class="text-xs">P</span>
+</div>
+<button onclick="handleLogout()" class="btn-active-scale bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full font-semibold text-sm shadow transition-all flex items-center gap-2">
+<i class="fa-solid fa-right-from-bracket"></i>
+<span>로그아웃</span>
+</button>
+</div>
+</header>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 flex-grow">
+
+<!-- 사이드/하단 네비게이션 -->
+<nav id="appNavigation" class="md:col-span-1 flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible p-1 md:p-0 glass-card md:bg-transparent md:border-0 rounded-2xl md:rounded-none fixed bottom-4 left-4 right-4 md:relative md:bottom-auto md:left-auto md:right-auto z-40 shadow-xl md:shadow-none justify-around md:justify-start">
+<button onclick="switchTab('home')" id="nav-home" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-white bg-white/40 shadow-sm border border-white/20">
+<i class="fa-solid fa-stopwatch text-lg text-sky-400"></i>
+<span class="text-xs md:text-sm">순공 스톱워치</span>
+</button>
+<button onclick="switchTab('stats')" id="nav-stats" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-chart-simple text-lg text-slate-400"></i>
+<span class="text-xs md:text-sm">통계</span>
+</button>
+<button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-calendar-days text-lg text-slate-400"></i>
+<span class="text-xs md:text-sm">기록 달력</span>
+</button>
+<button onclick="switchTab('ranking')" id="nav-ranking" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-trophy text-lg text-slate-400"></i>
+<span class="text-xs md:text-sm">랭킹판</span>
+</button>
+<!-- '교실' 탭 단추 -->
+<button onclick="switchTab('classroom')" id="nav-classroom" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-chalkboard-user text-lg text-slate-400"></i>
+<span class="text-xs md:text-sm">교실</span>
+</button>
+<button onclick="switchTab('shop')" id="nav-shop" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-store text-lg text-slate-400"></i>
+<span class="text-xs md:text-sm">상점</span>
+</button>
+<button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-users-gear text-lg text-slate-400"></i>
+<span class="text-xs md:text-sm">학생 관리</span>
+</button>
+</nav>
+
+<!-- 콘텐츠 영역 -->
+<section class="md:col-span-3 flex flex-col gap-6 mb-24 md:mb-0">
+
+<!-- 1. 타이머 탭 -->
+<div id="tab-home" class="tab-content active space-y-6">
+<div class="glass-card rounded-3xl p-6 flex flex-col items-center relative overflow-hidden">
+<div class="mt-2">
+<span id="timerStatusBadge" class="bg-slate-800 text-slate-300 px-4 py-1.5 rounded-full text-sm font-bold border border-slate-700">
+대기 중
+</span>
+</div>
+
+<div class="relative w-64 h-64 md:w-72 md:h-72 my-6 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="4" fill="transparent" class="text-white/5" />
+<circle id="timerProgress" cx="50" cy="50" r="44" stroke="currentColor" stroke-width="5" fill="transparent" stroke-dasharray="276.4" stroke-dashoffset="276.4" stroke-linecap="round" class="text-sky-400 timer-circle" />
+</svg>
+<div class="absolute text-center flex flex-col justify-center items-center">
+<span class="text-xs font-semibold tracking-widest text-slate-400 uppercase">오늘 공부 시간</span>
+<h2 id="currentStudyTime" class="text-4xl md:text-5xl font-black tracking-tight text-white drop-shadow-md my-1">00:00:00</h2>
+<span class="text-[11px] font-bold text-sky-300">10분당 2P 자동 적립</span>
+</div>
+</div>
+
+<!-- 병합된 토글형 시작/일시정지 단글 단추 -->
+<div class="w-full max-w-sm flex justify-center mt-2 mb-4">
+<button onclick="toggleTimer()" id="btnTimerToggle" class="btn-active-scale w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all">
+<i id="iconTimerToggle" class="fa-solid fa-play text-lg"></i>
+<span id="textTimerToggle" class="text-sm">공부 시작</span>
+</button>
+</div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-400">오늘 순공시간</span>
+<span id="studyToday" class="text-xl font-bold text-white mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-400">어제 순공시간</span>
+<span id="studyYesterday" class="text-xl font-bold text-slate-300 mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-400">이번 주 순공</span>
+<span id="studyWeek" class="text-xl font-bold text-white mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-400">이번 달 순공</span>
+<span id="studyMonth" class="text-xl font-bold text-white mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between col-span-2">
+<span class="text-xs font-semibold text-slate-400">누적 순공 시간</span>
+<span id="studyTotal" class="text-xl font-black text-amber-400 mt-2">0분</span>
+</div>
+</div>
+</div>
+
+<!-- 2. 통계 탭 -->
+<div id="tab-stats" class="tab-content space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="glass-card rounded-2xl p-4 text-center">
+<h4 class="text-xs font-semibold text-slate-400">가장 많이 공부한 날</h4>
+<p id="statMaxDay" class="text-lg font-bold text-rose-400 mt-1">-</p>
+</div>
+<div class="glass-card rounded-2xl p-4 text-center">
+<h4 class="text-xs font-semibold text-slate-400">최근 7일 일평균 공부시간</h4>
+<p id="statAvgTime" class="text-lg font-bold text-sky-400 mt-1">0분</p>
+</div>
+</div>
+
+<div class="glass-card rounded-3xl p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-white flex items-center gap-2">
+<i class="fa-solid fa-chart-column text-sky-400"></i> 주간 순공 트렌드
+</h3>
+<span class="text-xs text-slate-400">최근 7일간의 기록</span>
+</div>
+<div class="relative h-64 w-full">
+<canvas id="barChart" class="w-full h-full"></canvas>
+</div>
+</div>
+</div>
+
+<!-- 3. 기록 달력 탭 -->
+<div id="tab-calendar" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex justify-between items-center mb-6">
+<button onclick="changeMonth(-1)" class="btn-active-scale p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-800 transition-all">
+<i class="fa-solid fa-chevron-left"></i>
+</button>
+<h3 id="calendarMonthTitle" class="font-extrabold text-xl text-white">2026년 7월</h3>
+<button onclick="changeMonth(1)" class="btn-active-scale p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-800 transition-all">
+<i class="fa-solid fa-chevron-right"></i>
+</button>
+</div>
+
+<div class="flex gap-4 justify-end text-xs mb-4">
+<span class="flex items-center gap-1"><span class="w-3 h-3 bg-emerald-400 rounded-full"></span> 공부 완료 일</span>
+<span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-200 rounded-full"></span> 기록 없음</span>
+</div>
+
+<div class="grid grid-cols-7 text-center font-bold text-xs text-slate-700 mb-2 border-b border-white/10 pb-2">
+<div class="text-rose-400">일</div>
+<div>월</div>
+<div>화</div>
+<div>수</div>
+<div>목</div>
+<div>금</div>
+<div class="text-sky-400">토</div>
+</div>
+
+<div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+</div>
+</div>
+
+<!-- 4. 랭킹판 탭 -->
+<div id="tab-ranking" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-white flex items-center gap-2">
+<i class="fa-solid fa-trophy text-amber-500"></i> 순공 월간 랭킹판
+</h3>
+<p class="text-xs text-slate-300 mt-1">이번 달의 총 공부 누적 시간을 기준으로 순위가 실시간 정렬됩니다.</p>
+</div>
+</div>
+
+<!-- 랭킹 격차 분석 동적 배너 (신설) -->
+<div id="rankingDiffBanner" class="hidden mb-5 p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center gap-3 pop-animation"></div>
+
+<div class="overflow-x-auto rounded-2xl bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-200">
+<thead class="bg-white/5 text-xs font-bold uppercase text-slate-300">
+<tr>
+<th class="p-4 w-20 text-center">순위</th>
+<th class="p-4 w-48">학번 이름</th>
+<th class="p-4 w-32 text-center">상태</th>
+<th class="p-4 text-right pr-8">이번 달 공부 시간</th>
+</tr>
+</thead>
+<tbody id="rankingTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- 4-2. 교실 탭 -->
+<div id="tab-classroom" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex justify-between items-center mb-6 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-white flex items-center gap-2">
+<i class="fa-solid fa-chalkboard-user text-sky-400"></i> 실시간 2-2 자습실
+</h3>
+<p class="text-xs text-slate-300 mt-1">집중 공부 중인 학우들이 앞좌석에 먼저 정렬되며, 오늘 공부 시간 기준으로 우선 배치됩니다.</p>
+</div>
+<div class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold">
+공부 중인 친구: <span id="classroomActiveCount" class="font-black text-sm text-white">0</span>명
+</div>
+</div>
+
+<!-- 35명 학생 자리 배치 맵 -->
+<div id="classroomGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+<!-- 자습실 자리동적 주입 -->
+</div>
+</div>
+</div>
+
+<!-- 5. 상점 탭 -->
+<div id="tab-shop" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-white flex items-center gap-2">
+<i class="fa-solid fa-store text-sky-600"></i> 순공 포인트 상점
+</h3>
+<p class="text-xs text-slate-300 mt-1">출석 시 +10P, 공부 10분 연속 진행 시 +2P가 즉시 지급됩니다.</p>
+</div>
+<div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl px-6 py-3 self-stretch md:self-auto flex justify-between items-center">
+<span class="text-sm font-semibold text-amber-300">보유 포인트:</span>
+<span class="text-2xl font-black text-amber-600 ml-4" id="shopPoints">0 P</span>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="shopItemGrid"></div>
+</div>
+
+<div class="glass-card rounded-3xl p-6">
+<h4 class="font-bold text-white mb-4 flex items-center gap-2">
+<i class="fa-solid fa-receipt text-sky-400"></i> 나의 상점 구매 내역
+</h4>
+<div class="overflow-y-auto max-h-48" id="purchaseHistory">
+<p class="text-sm text-slate-400 text-center py-6">구매 내역이 없습니다.</p>
+</div>
+</div>
+</div>
+
+<!-- 6. 관리자 탭 (일반 학생 로그인 시 보이지 않음) -->
+<div id="tab-admin" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-white flex items-center gap-2">
+<i class="fa-solid fa-users-gear text-sky-400"></i> 2학년 2반 학생 관리 현황 대시보드
+</h3>
+<p class="text-xs text-slate-300 mt-1">학생들의 실시간 오늘 출석 여부, 순공 기록 시간, 구매 물품 내역을 모니터링합니다.</p>
+</div>
+</div>
+
+<!-- 관리자 서브 카테고리 내비게이션 -->
+<div class="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-3">
+<button onclick="switchAdminCategory('status')" id="admin-cat-status" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-sky-600 text-white shadow">
+<i class="fa-solid fa-users mr-1"></i> 학생 현황
+</button>
+<button onclick="switchAdminCategory('security')" id="admin-cat-security" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-key mr-1"></i> 보안 코드 관리
+</button>
+<button onclick="switchAdminCategory('purchases')" id="admin-cat-purchases" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-receipt mr-1"></i> 구매 물품 내역
+</button>
+<button onclick="switchAdminCategory('products')" id="admin-cat-products" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-gift mr-1"></i> 상품 관리
+</button>
+</div>
+
+<!-- 검색 인풋 필드 -->
+<div class="mb-4" id="adminSearchContainer">
+<input type="text" id="adminSearchInput" oninput="filterAdminStudents()" class="w-full p-3 rounded-xl bg-slate-900/60 border border-slate-700 text-white font-bold outline-none focus:ring-2 focus:ring-sky-400" placeholder="학번 또는 이름 검색...">
+</div>
+
+<!-- 관리자 서브 카테고리 1: 학생 현황 -->
+<div id="admin-panel-status" class="admin-panel">
+<div class="overflow-x-auto rounded-2xl bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-200 min-w-[700px]">
+<thead class="bg-white/5 text-xs font-bold uppercase text-slate-300">
+<tr>
+<th class="p-4 w-40">학번 이름</th>
+<th class="p-4 w-28">오늘 출석</th>
+<th class="p-4 w-32">오늘 순공</th>
+<th class="p-4 w-48">연결된 구글 계정</th>
+<th class="p-4 w-28">보유 포인트</th>
+<th class="p-4 w-24 text-center">연동 해제</th>
+</tr>
+</thead>
+<tbody id="adminStudentTableBody"></tbody>
+</table>
+</div>
+</div>
+
+<!-- 관리자 서브 카테고리 2: 보안 코드 관리 -->
+<div id="admin-panel-security" class="admin-panel hidden">
+<div class="overflow-x-auto rounded-2xl bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-200 min-w-[400px]">
+<thead class="bg-white/5 text-xs font-bold uppercase text-slate-300">
+<tr>
+<th class="p-4 w-48">학번 이름</th>
+<th class="p-4">개인 보안 코드 (4자리)</th>
+<th class="p-4 w-28 text-center">동작</th>
+</tr>
+</thead>
+<tbody id="adminSecurityTableBody"></tbody>
+</table>
+</div>
+</div>
+
+<!-- 관리자 서브 카테고리 3: 학생 전체 구매 물품 내역 -->
+<div id="admin-panel-purchases" class="admin-panel hidden">
+<div class="overflow-x-auto rounded-2xl bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-200 min-w-[700px]">
+<thead class="bg-white/5 text-xs font-bold uppercase text-slate-300">
+<tr>
+<th class="p-4 w-32">학번 이름</th>
+<th class="p-4 w-40">구매 상품명</th>
+<th class="p-4 w-24 text-center">소모 포인트</th>
+<th class="p-4">교환 일시</th>
+<th class="p-4 w-24 text-center">수령 확인</th>
+<th class="p-4 w-24 text-center">내역 삭제</th>
+</tr>
+</thead>
+<tbody id="adminPurchasesTableBody"></tbody>
+</table>
+</div>
+</div>
+
+<!-- 관리자 서브 카테고리 4: 상품 품목 및 가격 관리 -->
+<div id="admin-panel-products" class="admin-panel hidden">
+<div class="overflow-x-auto rounded-2xl bg-slate-900/40 p-4 border border-white/10">
+<table class="w-full text-left text-sm text-slate-200 min-w-[600px]">
+<thead class="bg-white/5 text-xs font-bold uppercase text-slate-700">
+<tr>
+<th class="p-4 w-16 text-center">아이콘</th>
+<th class="p-4 w-48">상품명</th>
+<th class="p-4 w-28">가격 (P)</th>
+<th class="p-4">세부설명</th>
+<th class="p-4 w-24 text-center">동작</th>
+</tr>
+</thead>
+<tbody id="adminProductsTableBody"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+</div>
+
+</section>
+</div>
+</main>
+
+<!-- 공용 알림 모달창 -->
+<div id="customModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span id="modalIcon" class="text-5xl block mb-3 text-sky-600"><i class="fa-solid fa-circle-info"></i></span>
+<h3 id="modalTitle" class="text-xl font-bold text-white mb-2">알림</h3>
+<p id="modalMsg" class="text-sm text-slate-300 mb-6">내용</p>
+<div class="flex gap-2 justify-center" id="modalButtons"></div>
+</div>
+</div>
+
+<!-- 상점 보안코드 입력 승인 모달 -->
+<div id="securityConfirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span class="text-5xl block mb-3 text-sky-600"><i class="fa-solid fa-key"></i></span>
+<h3 class="text-xl font-bold text-white mb-2">보안 코드 인증</h3>
+<p class="text-sm text-slate-300 mb-4">상품 구매를 승인하기 위해 부여받은 개인 보안 코드 4자리를 입력해 주세요.</p>
+<input type="password" id="securityCodeInput" maxlength="4" class="w-full text-center p-3 rounded-xl bg-slate-900/60 border border-slate-700 text-2xl font-black tracking-widest text-white outline-none focus:ring-4 focus:ring-sky-500 mb-6" placeholder="••••">
+<div class="flex gap-2 justify-center">
+<button onclick="closeSecurityModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-6 rounded-xl transition-all">취소</button>
+<button onclick="confirmPurchaseWithCode()" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">확인</button>
+</div>
+</div>
+</div>
+
+<!-- 관리자 전용 비밀번호 인증 모달 -->
+<div id="adminPasswordModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span class="text-5xl block mb-3 text-rose-500"><i class="fa-solid fa-lock-open"></i></span>
+<h3 class="text-xl font-bold text-white mb-2">관리자 암호화 인증</h3>
+<p class="text-sm text-slate-600 mb-4">관리자 권한 승인을 위해 발급된 보안 비밀번호를 입력해 주세요.</p>
+<input type="password" id="adminPasswordInput" class="w-full text-center p-3 rounded-xl bg-slate-900/60 border border-slate-300 text-2xl font-black tracking-widest text-white outline-none focus:ring-4 focus:ring-rose-200 mb-6" placeholder="•••••••••">
+<div class="flex gap-2 justify-center">
+<button onclick="closeAdminPasswordModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-6 rounded-xl transition-all">취소</button>
+<button onclick="submitAdminPassword()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">확인</button>
+</div>
+</div>
+</div>
+
+<!-- 포인트 조정 모달 -->
+<div id="adjustPointsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span class="text-5xl block mb-3 text-amber-500"><i class="fa-solid fa-coins"></i></span>
+<h3 class="text-xl font-bold text-white mb-2">포인트 조정</h3>
+<p id="adjustPointsTarget" class="text-sm text-slate-300 mb-4">학생의 포인트를 조정합니다.</p>
+<div class="flex items-center justify-center gap-2 mb-6">
+<button onclick="quickAdjustPoints(-10)" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">-10</button>
+<button onclick="quickAdjustPoints(-50)" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">-50</button>
+<input type="number" id="adjustPointsInput" class="w-24 text-center p-2 rounded-xl bg-white/40 border border-slate-300 text-lg font-bold text-slate-800 outline-none focus:ring-2 focus:ring-sky-400">
+<button onclick="quickAdjustPoints(10)" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">+10</button>
+<button onclick="quickAdjustPoints(50)" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition-all">+50</button>
+</div>
+<div class="flex gap-2 justify-center">
+<button onclick="closeAdjustPointsModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-6 rounded-xl transition-all">취소</button>
+<button onclick="submitAdjustPoints()" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">적용</button>
+</div>
+</div>
+</div>
+
+<!-- 선언형 전역 헬퍼 바인딩 (ReferenceError 방지) -->
+<script>
+window.playClickSound = function() {
+    const sound = document.getElementById("clickSound");
+    if (sound) {
+        sound.currentTime = 0;
+        sound.play().catch(function() {});
+    }
+};
+
+window.playSuccessSound = function() {
+    const sound = document.getElementById("successSound");
+    if (sound) {
+        sound.currentTime = 0;
+        sound.play().catch(function() {});
+    }
+};
+
+window.showNotification = function(title, msg, iconClass) {
+    const modal = document.getElementById("customModal");
+    if (!modal) return;
+    document.getElementById("modalTitle").innerText = title;
+    document.getElementById("modalMsg").innerText = msg;
+
+    const iconArea = document.getElementById("modalIcon");
+    if (iconClass) {
+        iconArea.innerHTML = '<i class="fa-solid ' + iconClass + '"></i>';
+    } else {
+        iconArea.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+    }
+
+    const btnArea = document.getElementById("modalButtons");
+    btnArea.innerHTML = '<button onclick="closeNotification()" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">확인</button>';
+    modal.classList.remove("hidden");
+};
+
+window.closeNotification = function() {
+    window.playClickSound();
+    const modal = document.getElementById("customModal");
+    if (modal) {
+        modal.classList.add("hidden");
+    }
+};
+</script>
+
+<!-- Firebase SDK (CDN / 모듈 방식 바인딩) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+// --- Firebase 설정부 ---
+const firebaseConfig = {
+  apiKey: "AIzaSyBc5CHHe89tUQ2gxpZ3QW1yG-HRlZRmrI0",
+  authDomain: "sungongtimer-d48b3.firebaseapp.com",
+  projectId: "sungongtimer-d48b3",
+  storageBucket: "sungongtimer-d48b3.firebasestorage.app",
+  messagingSenderId: "633613830146",
+  appId: "1:633613830146:web:f6c886a0e14b2cb5aabf1b",
+  measurementId: "G-NCX5E4KHSH"
+};
+
+// Canvas Preview 시스템용 내장 런타임 환경 구성 자동 탐지 조율
+if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+    try {
+        const runtimeConfig = JSON.parse(__firebase_config);
+        if (runtimeConfig && runtimeConfig.apiKey) {
+            Object.assign(firebaseConfig, runtimeConfig);
+        }
+    } catch(e) {
+        console.error("Firebase config parsing error:", e);
+    }
+}
+
+// Firebase 초기화
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'our-study-2-2';
+
+const STUDENT_COUNT = 35;
+const ADMIN_PW = "123456789"; // 관리자 인증 전용 패스코드
+
+// 지정 학번 목록 데이터베이스 생성
+let validAccounts = [];
+for (let i = 1; i <= STUDENT_COUNT; i++) {
+    validAccounts.push("202" + String(i).padStart(2, '0'));
+}
+validAccounts.push(ADMIN_PW);
+
+// 학번별 전원 명단 이름 데이터베이스 매핑
+const STUDENT_NAMES = {
+    "20201": "강동현", "20202": "고명준", "20203": "김가인", "20204": "김동현",
+    "20205": "김민규", "20206": "김민준", "20207": "김병철", "20208": "김보민",
+    "20209": "기록전용", "20210": "김순우", "20211": "김승준", "20212": "김주성",
+    "20213": "박동준", "20214": "박윤서", "20215": "서하연", "20216": "송시영",
+    "20217": "신지우", "20218": "안태희", "20219": "예은솔", "20220": "오정민",
+    "20221": "유하준", "20222": "이건호", "20223": "이선우", "20224": "이소윤",
+    "20225": "이승훈", "20226": "이지민", "20227": "전가을", "20228": "전성재",
+    "20229": "전은규", "20230": "전지윤", "20231": "정지윤", "20232": "정현서",
+    "20233": "정효제", "20234": "한서희", "20235": "홍은채"
+};
+
+// 모듈 스크립트 내부 함수 정의 (window 바인딩 및 전역 연계)
+window.updateClock = function() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const date = String(now.getDate()).padStart(2, '0');
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const dayName = days[now.getDay()];
+
+    const dateEl = document.getElementById("headerDate");
+    const clockEl = document.getElementById("headerClock");
+    if (dateEl) dateEl.innerText = `날짜: ${year}년 ${month}월 ${date}일 (${dayName}요일)`;
+    if (clockEl) clockEl.innerText = `현재 시간: ${now.toLocaleTimeString('ko-KR')}`;
+};
+
+let currentUserId = null;       // Firebase uid
+let currentStudentId = null;    // 학번 (예: 20205)
+let isUserAdmin = false;
+let state = null;
+let barChartInstance = null;
+let currentYear = 2026;
+let currentMonth = 6; // 0-indexed (7월은 6)
+let currentRankingPeriod = 'today';
+let currentAdminCategory = 'status'; // status, security, purchases, products
+
+// 상점 아이템 리스트 (Font Awesome 아이콘 사용)
+let SHOP_ITEMS = [
+    { id: "snack", name: "맛있는 간식 교환권", price: 50, desc: "오늘 고생한 당신, 간식으로 기력 회복!", icon: "fa-hamburger" },
+    { id: "free_50", name: "50프리 교환권", price: 500, desc: "교실 내 만능 50프리패스 우대 혜택!", icon: "fa-bolt" },
+    { id: "free_100", name: "100프리 교환권", price: 1000, desc: "자유롭게 사용 가능한 100 보장형 프리티켓.", icon: "fa-star" },
+    { id: "free_200", name: "200프리 교환권", price: 2000, desc: "최강의 우대 교환권. 유효하게 사용해 보세요.", icon: "fa-trophy" },
+    { id: "evening_out", name: "저녁 외출 허가권", price: 2000, desc: "저녁 자습 시간의 맑은 바람 쐬기 티켓.", icon: "fa-door-open" },
+    { id: "free_study", name: "야자 면제권", price: 5000, desc: "오늘 야간 자율학습을 명쾌하게 제외해 줍니다.", icon: "fa-book" }
+];
+
+let timerInterval = null;
+let isTimerRunning = false;
+let startTime = null;
+let currentSessionSeconds = 0;
+let pointsEarnedInSession = 0;
+
+// 보안승인 검사용 대기 변수
+let pendingPurchaseItemId = null;
+let pendingPurchasePrice = null;
+
+// Firebase Auth 및 Firestore 상태 관리 핵심 바인딩
+const provider = new GoogleAuthProvider();
+
+// 관리자 연동 여부 추적용 이중 플래그
+let isAdminAttempt = false;
+
+// 인앱 브라우저 여부를 검출하는 헬퍼 함수
+function isInAppBrowser() {
+    const ua = navigator.userAgent.toLowerCase();
+    return (
+        ua.indexOf("kakaotalk") > -1 ||
+        ua.indexOf("line") > -1 ||
+        ua.indexOf("instagram") > -1 ||
+        ua.indexOf("fbav") > -1 || 
+        ua.indexOf("naver") > -1 ||
+        ua.indexOf("daum") > -1 ||
+        ua.indexOf("band") > -1
+    );
+}
+
+// 학생 로그인 학번 모달 노출
+window.promptStudentPassword = function() {
+    window.playClickSound();
+    document.getElementById("studentPasswordInput").value = "";
+    document.getElementById("studentPasswordModal").classList.remove("hidden");
+    setTimeout(() => {
+        document.getElementById("studentPasswordInput").focus();
+    }, 200);
+};
+
+window.closeStudentPasswordModal = function() {
+    window.playClickSound();
+    document.getElementById("studentPasswordModal").classList.add("hidden");
+};
+
+// 학생용 학번 검사 및 구글 인증 트리거
+window.submitStudentPassword = function() {
+    window.playClickSound();
+    const entered = document.getElementById("studentPasswordInput").value.trim();
+    
+    // 학번 범위 검사 (20201 ~ 20235)
+    const isStudentId = validAccounts.includes(entered) && entered !== ADMIN_PW;
+    if (isStudentId) {
+        // 인증에 성공할 시 임시 세션 스토리지에 보존
+        sessionStorage.setItem("pending_student_id", entered);
+        sessionStorage.setItem("is_admin_attempt", "false");
+        document.getElementById("studentPasswordModal").classList.add("hidden");
+        window.loginWithGoogle(false);
+    } else {
+        window.showNotification("인증 실패", "유효한 학생 학번이 아닙니다. 학생용 학번(예: 20201)을 정확히 입력해 주세요.", "fa-circle-xmark");
+    }
+};
+
+// Google 로그인 트리거 (승인된 도메인 및 인앱 브라우저 예외 가드 강화)
+window.loginWithGoogle = async function(isAdmin = false) {
+    window.playClickSound();
+    
+    // 인앱 브라우저 차단 가드 (Google OAuth 정책 위배로 인한 Gmail 무한 리다이렉트 현상 원천 예방)
+    if (isInAppBrowser()) {
+        window.showNotification(
+            "브라우저 전환 필요",
+            "구글 보안 정책상 카카오톡, 네이버, 인스타그램 등의 인앱 브라우저에서는 로그인이 제한되며, 구글 메일 페이지로 리다이렉트될 수 있습니다.\n\n" +
+            "화면 우측 상단 더보기(...) 메뉴를 눌러 [기본 브라우저로 열기] 또는 Chrome/Safari 브라우저를 직접 실행하여 접속해 주세요!",
+            "fa-compass"
+        );
+        return;
+    }
+
+    isAdminAttempt = isAdmin;
+    try {
+        await signInWithPopup(auth, provider);
+    } catch (error) {
+        console.error("Google Auth Error:", error);
+        
+        if (error.code === 'auth/unauthorized-domain') {
+            const currentDomain = window.location.hostname;
+            window.showNotification(
+                "도메인 승인 필요", 
+                `Firebase에 현재 도메인이 등록되어 있지 않아 로그인이 차단되었습니다.\n\n` +
+                `[해결 방법]\n` +
+                `1. Firebase Console에 접속합니다.\n` +
+                `2. Build -> Authentication -> Settings 탭으로 이동합니다.\n` +
+                `3. 'Authorized domains' 목록에 다음 주소를 추가해 주세요:\n` +
+                `👉 ${currentDomain}\n\n` +
+                `※ 설정 완료 후 1~2분 뒤 다시 구글 로그인을 실행하시면 정상 구동됩니다.`, 
+                "fa-network-wired"
+            );
+        } else {
+            window.showNotification(
+                "로그인 실패", 
+                `구글 로그인 도중 오류가 발생했습니다.\n\n` +
+                `오류 코드: ${error.code}\n` +
+                `오류 메시지: ${error.message}\n\n` +
+                `※ 미리보기 화면(Iframe)에서는 구글 팝업창이 차단될 수 있습니다. 해결이 어렵다면 구글 인증 도메인을 다시 설정해 주세요.`, 
+                "fa-circle-xmark"
+            );
+        }
+    }
+}
+
+// 관리자 로그인 진입 트리거
+window.promptAdminPassword = function() {
+    window.playClickSound();
+    document.getElementById("adminPasswordInput").value = "";
+    document.getElementById("adminPasswordModal").classList.remove("hidden");
+    setTimeout(() => {
+        document.getElementById("adminPasswordInput").focus();
+    }, 200);
+}
+
+window.closeAdminPasswordModal = function() {
+    window.playClickSound();
+    document.getElementById("adminPasswordModal").classList.add("hidden");
+}
+
+// 관리자 비밀번호 확인 완료 시 구글 로그인 단계 유도
+window.submitAdminPassword = function() {
+    window.playClickSound();
+    const entered = document.getElementById("adminPasswordInput").value.trim();
+    if (entered === ADMIN_PW) {
+        sessionStorage.setItem("pending_student_id", ADMIN_PW);
+        sessionStorage.setItem("is_admin_attempt", "true");
+        document.getElementById("adminPasswordModal").classList.add("hidden");
+        window.loginWithGoogle(true);
+    } else {
+        window.showNotification("인증 실패", "비밀번호가 일치하지 않습니다.", "fa-circle-xmark");
+    }
+}
+
+// Firebase Auth 상태 리스너 연동 (동시 다중 로그인 방지 및 학번 이중 잠금 포함)
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        const stateRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'state');
+        const stateSnap = await getDoc(stateRef);
+        
+        // 세션에서 선제 입력한 학생 학번 획득
+        const pendingStudentId = sessionStorage.getItem("pending_student_id");
+        const isAdminSession = sessionStorage.getItem("is_admin_attempt") === "true";
+
+        if (stateSnap.exists()) {
+            state = stateSnap.data();
+            currentStudentId = state.studentId;
+
+            // [학번 도용 방지 검증 가드]
+            if (pendingStudentId && pendingStudentId !== currentStudentId) {
+                window.showNotification("보안 가드 작동", `이 구글 계정은 이미 다른 학번(${currentStudentId})에 연동되어 있습니다. 입력하신 학번(${pendingStudentId})과 일치하지 않아 로그인이 차단되었습니다.`, "fa-shield-halved");
+                sessionStorage.clear();
+                await signOut(auth);
+                return;
+            }
+
+            // 학생 로그인 모드인데 데이터상 관리자 계정인 경우 차단
+            if (currentStudentId === ADMIN_PW && !isAdminSession) {
+                window.showNotification("접근 제한", "관리자 계정은 학생 로그인 버튼으로 입장할 수 없습니다.", "fa-circle-xmark");
+                sessionStorage.clear();
+                await signOut(auth);
+                return;
+            }
+
+            if (!isUserAdmin) {
+                if (!state.securityCode || state.securityCode === "ADMIN") {
+                    state.securityCode = String(Math.floor(1000 + Math.random() * 9000));
+                }
+                await saveStateAndSyncPoints();
+            }
+
+            setupUserSession(user);
+        } else {
+            // Firestore에 연동 데이터가 없는 신규 연동 사용자 가공부
+            if (!pendingStudentId) {
+                // 선제 입력값이 없는데 진입을 시도한 경우 가드 차단
+                window.showNotification("보안 차단", "학번(비밀번호) 인증 절차를 거치지 않은 비정상 접근입니다. 다시 로그인해 주세요.", "fa-triangle-exclamation");
+                sessionStorage.clear();
+                await signOut(auth);
+                return;
+            }
+
+            // 신규 관리자 셋업 처리
+            if (isAdminSession && pendingStudentId === ADMIN_PW) {
+                currentStudentId = ADMIN_PW;
+                state = {
+                    studentId: ADMIN_PW,
+                    points: 0,
+                    lastCheckedDay: "",
+                    history: {},
+                    purchases: [],
+                    securityCode: "ADMIN",
+                    isStudying: false
+                };
+                await setDoc(stateRef, state);
+
+                const publicRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
+                await setDoc(publicRef, {
+                    studentId: ADMIN_PW,
+                    name: "관리자",
+                    points: 0,
+                    isStudying: false,
+                    securityCode: "ADMIN",
+                    email: user.email || "관리자 메일",
+                    uid: user.uid,
+                    lastActive: Date.now()
+                });
+
+                isAdminAttempt = false; 
+                setupUserSession(user);
+            } 
+            // 신규 학생 구글 계정-학번 바인딩 처리
+            else {
+                currentStudentId = pendingStudentId;
+                
+                // 중복 가입 체크
+                const isAlreadyBound = cachedGlobalUsers.some(u => u.studentId === currentStudentId);
+                if (isAlreadyBound) {
+                    window.showNotification("연동 불가", `학번 ${currentStudentId}은(는) 이미 다른 구글 계정에 연동되어 있습니다.`, "fa-triangle-exclamation");
+                    sessionStorage.clear();
+                    await signOut(auth);
+                    return;
+                }
+
+                state = {
+                    studentId: currentStudentId,
+                    points: currentStudentId === "20209" ? 5000 : 0, 
+                    lastCheckedDay: "",
+                    history: {},
+                    purchases: [],
+                    securityCode: String(Math.floor(1000 + Math.random() * 9000))
+                };
+
+                await setDoc(stateRef, state);
+                
+                const publicRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
+                await setDoc(publicRef, {
+                    studentId: currentStudentId,
+                    name: STUDENT_NAMES[currentStudentId] || '게스트',
+                    points: state.points,
+                    isStudying: false,
+                    securityCode: state.securityCode,
+                    email: user.email || "이메일 없음",
+                    uid: user.uid,
+                    lastActive: Date.now()
+                });
+
+                setupUserSession(user);
+            }
+        }
+    } else {
+        document.getElementById("loginGateScreen").classList.remove("hidden");
+        document.getElementById("mainApp").classList.add("hidden");
+        if (isTimerRunning) {
+            pauseTimer();
+        }
+    }
+});
+
+// 코어 세션 적용 및 렌더링
+function setupUserSession(user) {
+    currentUserId = user.uid;
+    isUserAdmin = (currentStudentId === ADMIN_PW);
+
+    const userGreeting = document.getElementById("userGreeting");
+    const roleBadge = document.getElementById("roleBadge");
+    const userProfilePic = document.getElementById("userProfilePic");
+    const userProfileFallback = document.getElementById("userProfileFallback");
+
+    if (user.photoURL) {
+        userProfilePic.src = user.photoURL;
+        userProfilePic.classList.remove("hidden");
+        userProfileFallback.classList.add("hidden");
+    } else {
+        userProfilePic.classList.add("hidden");
+        userProfileFallback.classList.remove("hidden");
+    }
+
+    if (isUserAdmin) {
+        roleBadge.innerText = "관리자";
+        roleBadge.className = "bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-semibold";
+        userGreeting.innerText = "관리자 전용 제어 모드";
+
+        document.getElementById("nav-home").classList.add("hidden");
+        document.getElementById("nav-stats").classList.add("hidden");
+        document.getElementById("nav-calendar").classList.add("hidden");
+        document.getElementById("nav-ranking").classList.remove("hidden"); // 관리자 탭에서도 랭킹판 노출 활성화
+        document.getElementById("nav-classroom").classList.remove("hidden"); // 관리자 탭에서도 교실 노출 활성화
+        document.getElementById("nav-shop").classList.add("hidden");
+        document.getElementById("nav-admin").classList.remove("hidden");
+
+        document.getElementById("loginGateScreen").classList.add("hidden");
+        document.getElementById("mainApp").classList.remove("hidden");
+        switchTab('admin');
+    } else {
+        roleBadge.innerText = "학생";
+        roleBadge.className = "bg-teal-500 text-white text-xs px-2.5 py-0.5 rounded-full font-semibold";
+        const name = STUDENT_NAMES[currentStudentId] || "게스트";
+        userGreeting.innerText = `${currentStudentId} ${name}님, 환영합니다!`;
+
+        // 학생 로그인 시 랭킹판을 포함한 모든 필요 내비게이션 탭의 hidden 상태를 완전 해제
+        document.getElementById("nav-home").classList.remove("hidden");
+        document.getElementById("nav-stats").classList.remove("hidden");
+        document.getElementById("nav-calendar").classList.remove("hidden");
+        document.getElementById("nav-ranking").classList.remove("hidden"); // 학생 화면에서 랭킹판 보이도록 설정
+        document.getElementById("nav-classroom").classList.remove("hidden"); // 교실 탭 보이도록 설정
+        document.getElementById("nav-shop").classList.remove("hidden");
+        document.getElementById("nav-admin").classList.add("hidden");
+
+        document.getElementById("loginGateScreen").classList.add("hidden");
+        document.getElementById("mainApp").classList.remove("hidden");
+
+        checkDailyAttendance();
+        updateDashboardUI();
+        switchTab('home');
+    }
+
+    // 랭킹 리스트 동기화 리스너 개시
+    listenToRankingList();
+
+    // [권한 에러 방지 규칙 연동 - RULE 3 준수] 로그인 성공 후에만 실시간 상품 가격 정보 Firestore 동기화 획득
+    const shopDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'shop', 'products');
+    onSnapshot(shopDocRef, (snap) => {
+        if (snap.exists()) {
+            const sData = snap.data();
+            if (sData && sData.items) {
+                SHOP_ITEMS = sData.items;
+                renderShop();
+                if (isUserAdmin && currentAdminCategory === 'products') {
+                    renderAdminProducts();
+                }
+            }
+        }
+    }, (err) => {
+        console.error("Shop snapshot error:", err);
+    });
+    
+    // 최초 구동 시 랭킹판 강제 출력 동기화 보완
+    setTimeout(() => {
+        renderRanking();
+        renderClassroom();
+    }, 500);
+}
+
+// 출석 보너스 부여
+async function checkDailyAttendance() {
+    if (!currentUserId || !state || isUserAdmin) return;
+    const todayStr = getTodayString();
+    if (state.lastCheckedDay !== todayStr) {
+        state.points += 10;
+        state.lastCheckedDay = todayStr;
+        
+        await saveStateAndSyncPoints();
+        window.showNotification("출석 체크 완료", "오늘 첫 접속으로 출석 보너스 +10 P 가 지급되었습니다.", "fa-circle-check");
+    }
+}
+
+// 데이터베이스 영속성 저장 유틸리티 (이번 달 공부 누적 시간 자동 연계 계산 포함)
+async function saveStateAndSyncPoints() {
+    if (!currentUserId || !state) return;
+    try {
+        const stateRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'profile', 'state');
+        await setDoc(stateRef, state);
+
+        // 실시간 랭킹 시스템 정밀 대조를 위한 이번 달 공부 시간(초) 합산 연산
+        let monthlyTotalSeconds = 0;
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        for (let day = 1; day <= now.getDate(); day++) {
+            const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            monthlyTotalSeconds += (state.history[dStr] || 0);
+        }
+
+        // 오늘 하루 공부 시간(초) 획득
+        const todayStr = getTodayString();
+        const todaySeconds = state.history[todayStr] || 0;
+
+        const publicRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUserId);
+        await setDoc(publicRef, {
+            studentId: currentStudentId,
+            name: STUDENT_NAMES[currentStudentId] || '게스트',
+            points: state.points,
+            isStudying: state.isStudying || false,
+            securityCode: state.securityCode || "미발급",
+            email: auth.currentUser?.email || "이메일 없음",
+            uid: currentUserId,
+            monthlyStudyTime: monthlyTotalSeconds, // 이번 달 누적 시간 싱크 연동
+            todayStudyTime: todaySeconds // 오늘 하루 공부 시간 연동 추가 완료
+        }, { merge: true });
+    } catch (e) {
+        console.error("Firestore sync error:", e);
+    }
+}
+
+// 로그아웃 제어
+window.handleLogout = async function() {
+    window.playClickSound();
+    if (isTimerRunning) {
+        pauseTimer();
+    }
+    try {
+        if (currentUserId && !isUserAdmin) {
+            const publicRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUserId);
+            await updateDoc(publicRef, { isStudying: false });
+        }
+        await signOut(auth);
+        sessionStorage.removeItem("summer_timer_current_session_id");
+        sessionStorage.removeItem("pending_student_id");
+        sessionStorage.removeItem("is_admin_attempt");
+        currentUserId = null;
+        currentStudentId = null;
+        state = null;
+        document.getElementById("loginPasswordInput").value = "";
+    } catch (error) {
+        console.error("Logout Error:", error);
+    }
+}
+
+// 탭 전환 제어
+window.switchTab = function(tabId) {
+    window.playClickSound();
+    document.querySelectorAll(".tab-content").forEach(tab => {
+        tab.classList.remove("active");
+    });
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.className = btn.className.replace("bg-white/40 shadow-sm border border-white/20", "hover:bg-white/20");
+        btn.classList.add("text-slate-300");
+        btn.classList.remove("text-sky-400");
+    });
+
+    const activeTab = document.getElementById(`tab-${tabId}`);
+    if (activeTab) activeTab.classList.add("active");
+
+    const activeBtn = document.getElementById(`nav-${tabId}`);
+    if (activeBtn) {
+        activeBtn.className = activeBtn.className.replace("hover:bg-white/20", "bg-white/40 shadow-sm border border-white/20");
+        activeBtn.classList.remove("text-slate-300");
+        activeBtn.classList.add("text-sky-400");
+    }
+
+    if (tabId === 'stats') {
+        setTimeout(renderWeeklyChart, 100);
+    } else if (tabId === 'calendar') {
+        renderCalendar();
+    } else if (tabId === 'ranking') {
+        renderRanking();
+    } else if (tabId === 'classroom') {
+        renderClassroom();
+    } else if (tabId === 'shop') {
+        renderShop();
+    } else if (tabId === 'admin') {
+        renderAdminDashboard();
+    }
+}
+
+// 대시보드 타이머 및 수치 정보 렌더링
+function updateDashboardUI() {
+    if (!state || isUserAdmin) return;
+
+    const todayStr = getTodayString();
+    const todaySeconds = state.history[todayStr] || 0;
+
+    document.getElementById("currentStudyTime").innerText = formatSecondsToHMS(todaySeconds);
+    document.getElementById("headerPoints").innerText = state.points;
+    document.getElementById("shopPoints").innerText = `${state.points} P`;
+
+    const progressCircle = document.getElementById("timerProgress");
+    const targetSeconds = 14400; 
+    const percent = Math.min((todaySeconds / targetSeconds) * 100, 100);
+    const circumference = 2 * Math.PI * 44; 
+    const strokeDashoffset = circumference - (percent / 100) * circumference;
+    progressCircle.style.strokeDashoffset = strokeDashoffset;
+
+    document.getElementById("studyToday").innerText = `${Math.floor(todaySeconds / 60)}분`;
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+    const yesterdaySeconds = state.history[yesterdayStr] || 0;
+    document.getElementById("studyYesterday").innerText = `${Math.floor(yesterdaySeconds / 60)}분`;
+
+    let weeklyTotalSeconds = 0;
+    for (let i = 0; i < 7; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        weeklyTotalSeconds += (state.history[dStr] || 0);
+    }
+    document.getElementById("studyWeek").innerText = `${Math.floor(weeklyTotalSeconds / 60)}분`;
+
+    let monthlyTotalSeconds = 0;
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    for (let day = 1; day <= now.getDate(); day++) {
+        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        monthlyTotalSeconds += (state.history[dStr] || 0);
+    }
+    document.getElementById("studyMonth").innerText = `${Math.floor(monthlyTotalSeconds / 60)}분`;
+
+    let totalSeconds = 0;
+    Object.values(state.history).forEach(val => {
+        totalSeconds += val;
+    });
+    document.getElementById("studyTotal").innerText = `${Math.floor(totalSeconds / 60)}분`;
+}
+
+// 타이머 시작/일시정지 토글 기능 구현
+window.toggleTimer = function() {
+    if (isTimerRunning) {
+        pauseTimer();
+    } else {
+        startTimer();
+    }
+};
+
+// 타이머 루프 구동
+window.startTimer = function() {
+    if (isUserAdmin || isTimerRunning || !currentUserId) return;
+    window.playClickSound();
+
+    isTimerRunning = true;
+    state.isStudying = true;
+    startTime = Date.now();
+    document.getElementById("timerStatusBadge").innerText = "집중 상태";
+    document.getElementById("timerStatusBadge").className = "bg-emerald-500/20 text-emerald-400 px-4 py-1.5 rounded-full text-sm font-bold border border-emerald-500/20";
+
+    // 스톱워치 버튼 일시정지 상태 UI 토글링
+    const btn = document.getElementById("btnTimerToggle");
+    const icon = document.getElementById("iconTimerToggle");
+    const text = document.getElementById("textTimerToggle");
+    if (btn) {
+        btn.className = "btn-active-scale w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all";
+        icon.className = "fa-solid fa-pause text-lg";
+        text.innerText = "일시 정지";
+    }
+
+    saveStateAndSyncPoints();
+
+    timerInterval = setInterval(() => {
+        const elapsedMs = Date.now() - startTime;
+        startTime = Date.now();
+        const elapsedSec = Math.floor(elapsedMs / 1000) || 1; 
+
+        const todayStr = getTodayString();
+        if (!state.history[todayStr]) {
+            state.history[todayStr] = 0;
+        }
+        state.history[todayStr] += elapsedSec;
+        currentSessionSeconds += elapsedSec;
+
+        if (currentSessionSeconds >= 600) {
+            const pointsEarned = Math.floor(currentSessionSeconds / 600) * 2;
+            state.points += pointsEarned;
+            pointsEarnedInSession += pointsEarned;
+            currentSessionSeconds %= 600; 
+            window.playSuccessSound();
+            createFloatingParticles();
+            window.showNotification("포인트 적립", `연속 공부 10분을 달성하여 ${pointsEarned}P 가 적립되었습니다.`, "fa-coins");
+        }
+
+        saveStateAndSyncPoints();
+        updateDashboardUI();
+    }, 1000);
+}
+
+window.pauseTimer = function() {
+    if (!isTimerRunning) return;
+    window.playClickSound();
+
+    isTimerRunning = false;
+    state.isStudying = false;
+    clearInterval(timerInterval);
+    document.getElementById("timerStatusBadge").innerText = "일시 정지";
+    document.getElementById("timerStatusBadge").className = "bg-amber-500/20 text-amber-400 px-4 py-1.5 rounded-full text-sm font-bold border border-amber-400/20";
+
+    // 스톱워치 버튼 시작 상태 UI 토글링
+    const btn = document.getElementById("btnTimerToggle");
+    const icon = document.getElementById("iconTimerToggle");
+    const text = document.getElementById("textTimerToggle");
+    if (btn) {
+        btn.className = "btn-active-scale w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all";
+        icon.className = "fa-solid fa-play text-lg";
+        text.innerText = "공부 시작";
+    }
+
+    saveStateAndSyncPoints();
+}
+
+// 주간 차트 시각화
+function renderWeeklyChart() {
+    if (isUserAdmin || !state) return;
+    const ctx = document.getElementById('barChart').getContext('2d');
+    const last7DaysLabels = [];
+    const last7DaysData = [];
+
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const date = String(d.getDate()).padStart(2, '0');
+        last7DaysLabels.push(`${month}/${date}`);
+
+        const dStr = `${d.getFullYear()}-${month}-${date}`;
+        const minutes = Math.floor((state.history[dStr] || 0) / 60);
+        last7DaysData.push(minutes);
+    }
+
+    let maxMin = -1;
+    let maxDayIndex = -1;
+    let sumMin = 0;
+    last7DaysData.forEach((val, idx) => {
+        sumMin += val;
+        if (val > maxMin) {
+            maxMin = val;
+            maxDayIndex = idx;
+        }
+    });
+
+    document.getElementById("statMaxDay").innerText = maxMin > 0 ? `${last7DaysLabels[maxDayIndex]} (${maxMin}분)` : "기록 없음";
+    document.getElementById("statAvgTime").innerText = `${Math.round(sumMin / 7)}분`;
+
+    if (barChartInstance) {
+        barChartInstance.destroy();
+    }
+
+    barChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: last7DaysLabels,
+            datasets: [{
+                label: '공부 시간 (분)',
+                data: last7DaysData,
+                backgroundColor: 'rgba(56, 189, 248, 0.7)',
+                borderColor: 'rgba(2, 132, 199, 1)',
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    },
+                    ticks: {
+                        color: '#38bdf8'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#38bdf8'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+// 기록 달력 출력
+function renderCalendar() {
+    if (isUserAdmin || !state) return;
+    const title = document.getElementById("calendarMonthTitle");
+    const grid = document.getElementById("calendarGrid");
+
+    title.innerText = `${currentYear}년 ${currentMonth + 1}월`;
+    grid.innerHTML = "";
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        grid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const cell = document.createElement("div");
+        cell.className = "p-3 rounded-xl flex flex-col items-center justify-between min-h-[70px] relative transition-all ";
+
+        const dayStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const secondsStudied = state.history[dayStr] || 0;
+
+        const dateLabel = document.createElement("span");
+        dateLabel.innerText = day;
+        dateLabel.className = "text-xs font-bold";
+        cell.appendChild(dateLabel);
+
+        const todayStr = getTodayString();
+        if (dayStr === todayStr) {
+            cell.classList.add("ring-2", "ring-sky-500", "font-black");
+        }
+
+        if (secondsStudied > 0) {
+            cell.classList.add("bg-emerald-400/20", "text-emerald-300");
+            const timeLabel = document.createElement("span");
+            timeLabel.innerText = `${Math.floor(secondsStudied / 60)}분`;
+            timeLabel.className = "text-[10px] font-bold block mt-1";
+            cell.appendChild(timeLabel);
+        } else {
+            cell.classList.add("bg-white/25", "text-slate-800");
+        }
+
+        grid.appendChild(cell);
+    }
+}
+
+window.changeMonth = function(step) {
+    window.playClickSound();
+    currentMonth += step;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear -= 1;
+    } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear += 1;
+    }
+    renderCalendar();
+}
+
+// --- 실시간 랭킹 시스템 구성 (월간 공부시간 기준 정렬 고정 및 10위 제한 기능) ---
+let cachedGlobalUsers = [];
+
+function listenToRankingList() {
+    const publicUsersRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+    onSnapshot(publicUsersRef, (snapshot) => {
+        let list = [];
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            list.push({
+                id: doc.id, 
+                studentId: data.studentId,
+                name: data.name,
+                points: data.points || 0,
+                isStudying: data.isStudying || false,
+                securityCode: data.securityCode || "미지정",
+                email: data.email || "이메일 정보 없음",
+                monthlyStudyTime: data.monthlyStudyTime || 0, // 이번 달 누적 공부시간
+                todayStudyTime: data.todayStudyTime || 0 // 오늘 하루 공부 시간
+            });
+        });
+        cachedGlobalUsers = list;
+        
+        // 데이터가 수신되는 즉시 랭킹 리스트 및 교실 탭 리렌더링 강제 실행
+        renderRanking();
+        renderClassroom();
+        
+        if (isUserAdmin) {
+            renderAdminDashboard();
+        }
+    }, (error) => {
+        console.error("Firestore onSnapshot error:", error);
+    });
+}
+
+function renderRanking() {
+    const tbody = document.getElementById("rankingTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    // 실시간 가져온 리스트를 월간 누적 공부시간(monthlyStudyTime) 기준으로 내림차순 정렬
+    let sortedList = [...cachedGlobalUsers].filter(u => u.studentId !== ADMIN_PW);
+    sortedList.sort((a, b) => (b.monthlyStudyTime || 0) - (a.monthlyStudyTime || 0) || a.studentId.localeCompare(b.studentId));
+
+    if (sortedList.length === 0) {
+        tbody.innerHTML = `
+        <tr>
+            <td colspan="4" class="p-8 text-center text-slate-400 font-medium bg-white/5 rounded-2xl">
+                <i class="fa-solid fa-spinner animate-spin text-sky-500 mr-2"></i> 실시간 랭킹 데이터를 가져오고 있습니다...
+            </td>
+        </tr>`;
+        return;
+    }
+
+    // 로그인된 본인 학번의 실시간 인덱스 위치(석차) 계산
+    const myIndex = sortedList.findIndex(u => u.studentId === currentStudentId);
+
+    // [랭킹 격차 배너 구성] 바로 앞 학생과의 공부시간 차이 산출
+    const diffBanner = document.getElementById("rankingDiffBanner");
+    if (diffBanner) {
+        if (!isUserAdmin && myIndex !== -1) {
+            diffBanner.classList.remove("hidden");
+            if (myIndex === 0) {
+                diffBanner.innerHTML = `
+                    <div class="text-amber-400 text-xl"><i class="fa-solid fa-crown"></i></div>
+                    <div class="text-sm text-slate-200">현재 이번 달 자습 순위 <span class="font-black text-amber-400">1위</span>입니다! 멋진 기세를 계속 이어 나가세요!</div>
+                `;
+            } else {
+                const aheadStudent = sortedList[myIndex - 1];
+                const myStudent = sortedList[myIndex];
+                const diffSeconds = (aheadStudent.monthlyStudyTime || 0) - (myStudent.monthlyStudyTime || 0);
+                const aheadDisplayName = aheadStudent.name === "-" ? aheadStudent.studentId : `${aheadStudent.studentId} ${aheadStudent.name}`;
+                
+                diffBanner.innerHTML = `
+                    <div class="text-sky-400 text-xl"><i class="fa-solid fa-circle-info"></i></div>
+                    <div class="text-sm text-slate-200">바로 앞 순위인 <span class="font-bold text-white">${aheadDisplayName}</span>님과 <span class="font-black text-sky-300">${formatSecondsToHM(diffSeconds)}</span> 차이가 납니다. 조금만 더 몰입해 볼까요?</div>
+                `;
+            }
+        } else {
+            diffBanner.classList.add("hidden");
+        }
+    }
+
+    // 개별 로우 그리기 헬퍼 함수
+    const generateRankRowDOM = (student, rank) => {
+        const isCurrent = student.studentId === currentStudentId;
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-white/5 transition-colors " + (isCurrent ? "bg-sky-500/15 font-bold" : "hover:bg-white/5");
+
+        let statusCell = student.isStudying
+            ? `<div class="flex items-center justify-center gap-1.5">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span class="text-xs text-emerald-400 font-bold">공부 중</span>
+               </div>`
+            : `<span class="text-xs text-slate-400">대기 중</span>`;
+
+        let rankBadge = `${rank}`;
+        if (rank === 1) rankBadge = `<i class="fa-solid fa-medal text-amber-500 text-base"></i>`;
+        else if (rank === 2) rankBadge = `<i class="fa-solid fa-medal text-slate-400 text-base"></i>`;
+        else if (rank === 3) rankBadge = `<i class="fa-solid fa-medal text-amber-700 text-base"></i>`;
+
+        const displayName = student.name === "-" ? student.studentId : `${student.studentId} ${student.name}`;
+        const studyTimeFormatted = formatSecondsToHM(student.monthlyStudyTime || 0);
+
+        tr.innerHTML = `
+            <td class="p-4 text-center font-bold text-slate-300">${rankBadge}</td>
+            <td class="p-4 font-bold text-white">${displayName}${isCurrent ? " (나)" : ""}</td>
+            <td class="p-4 text-center">${statusCell}</td>
+            <td class="p-4 text-right pr-8 text-sky-400 font-extrabold">${studyTimeFormatted}</td>
+        `;
+        return tr;
+    };
+
+    // 상위 10위까지만 제한하여 렌더링
+    const top10List = sortedList.slice(0, 10);
+    top10List.forEach((student, idx) => {
+        tbody.appendChild(generateRankRowDOM(student, idx + 1));
+    });
+
+    // 만약 로그인된 본인이 상위 10위 밖에 위치하고 있다면 하단에 개별적으로 추가 표시
+    if (!isUserAdmin && myIndex >= 10) {
+        const dividerTr = document.createElement("tr");
+        dividerTr.innerHTML = `<td colspan="4" class="p-2 text-center text-slate-500 text-xs tracking-widest bg-white/2">•••</td>`;
+        tbody.appendChild(dividerTr);
+
+        const myStudent = sortedList[myIndex];
+        tbody.appendChild(generateRankRowDOM(myStudent, myIndex + 1));
+    }
+}
+
+// --- 실시간 '교실' 자습실 렌더링 시스템 구현 (공부 우선 배치, 외출/자습 가이드 텍스트 무표기화) ---
+window.renderClassroom = function() {
+    const grid = document.getElementById("classroomGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    let classroomList = [];
+    let activeCount = 0;
+
+    // 35명 친구들의 실시간 상태 조립 수집
+    for (let i = 1; i <= STUDENT_COUNT; i++) {
+        const studentId = "202" + String(i).padStart(2, '0');
+        const studentName = STUDENT_NAMES[studentId] || "";
+
+        let foundGlobal = cachedGlobalUsers.find(u => u.studentId === studentId);
+        const isStudying = foundGlobal ? foundGlobal.isStudying : false;
+        const todayStudyTime = foundGlobal ? (foundGlobal.todayStudyTime || 0) : 0;
+
+        if (isStudying) activeCount++;
+
+        classroomList.push({
+            studentId: studentId,
+            name: studentName,
+            isStudying: isStudying,
+            todayStudyTime: todayStudyTime
+        });
+    }
+
+    // [열품타식 정렬 조건]:
+    // 1순위: 공부 중인 학생 우선 배치 (isStudying === true가 앞으로)
+    // 2순위: 둘 다 공부 중일 때에는 오늘 하루 동안의 공부 시간(todayStudyTime)이 많은 학생 우선 배치
+    // 3순위: 공부 시간까지 같거나 대기 중일 시에는 학번 오름차순 배치
+    classroomList.sort((a, b) => {
+        if (a.isStudying !== b.isStudying) {
+            return a.isStudying ? -1 : 1; 
+        }
+        if (b.todayStudyTime !== a.todayStudyTime) {
+            return b.todayStudyTime - a.todayStudyTime; 
+        }
+        return a.studentId.localeCompare(b.studentId);
+    });
+
+    classroomList.forEach(student => {
+        const card = document.createElement("div");
+        card.className = student.isStudying
+            ? "glass-card rounded-2xl p-4 flex flex-col items-center justify-between border-2 border-emerald-500/50 shadow-lg shadow-emerald-500/10 transition-all scale-100 bg-emerald-950/20"
+            : "glass-card rounded-2xl p-4 flex flex-col items-center justify-between opacity-60 border border-white/5 transition-all bg-white/5";
+
+        let avatar = "";
+        // 외출 중, 몰입 중 자습 텍스트는 지침대로 전면 삭제하고 그냥 비주얼 무표기(공부 중은 책 모션과 불빛으로만) 처리
+        if (student.isStudying) {
+            avatar = `
+            <div class="relative mb-2">
+                <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl border border-emerald-400">
+                    <i class="fa-solid fa-book-open animate-bounce" style="animation-duration: 2s;"></i>
+                </div>
+                <span class="absolute bottom-0 right-0 flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+            </div>`;
+        } else {
+            avatar = `
+            <div class="relative mb-2">
+                <div class="w-12 h-12 rounded-full bg-slate-800/40 flex items-center justify-center text-slate-500 text-xl border border-slate-700">
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+            </div>`;
+        }
+
+        const displayName = student.name === "-" ? student.studentId : student.name;
+        // 교실 내 공부시간 렌더링은 명확히 일일 공부 시간(하루 공부 시간)으로 출력 고정
+        const todayStudyTimeFormatted = formatSecondsToHM(student.todayStudyTime);
+
+        card.innerHTML = `
+            ${avatar}
+            <div class="text-center w-full">
+                <p class="text-[10px] text-slate-400 font-bold">${student.studentId}</p>
+                <h4 class="text-xs font-black text-white truncate max-w-full mb-1">${displayName}</h4>
+                <p class="text-[11px] font-bold text-sky-400">오늘: ${todayStudyTimeFormatted}</p>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    const activeCountEl = document.getElementById("classroomActiveCount");
+    if (activeCountEl) activeCountEl.innerText = activeCount;
+};
+
+// --- 상점 탭 구현 ---
+window.renderShop = function() {
+    if (isUserAdmin || !state) return;
+    const grid = document.getElementById("shopItemGrid");
+    grid.innerHTML = "";
+
+    SHOP_ITEMS.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "glass-card rounded-2xl p-4 flex justify-between items-center transition-all hover:scale-[1.02]";
+
+        card.innerHTML = `
+        <div class="flex items-center gap-4">
+        <span class="text-3xl text-sky-400"><i class="fa-solid ${item.icon}"></i></span>
+        <div>
+        <h4 class="font-bold text-white text-base">${item.name}</h4>
+        <p class="text-xs text-slate-300 mt-0.5">${item.desc}</p>
+        <span class="text-sm font-black text-amber-400 mt-1 block">${item.price} P</span>
+        </div>
+        </div>
+        <button onclick="buyShopItem('${item.id}', ${item.price})" class="btn-active-scale bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all shrink-0">구매</button>
+        `;
+        grid.appendChild(card);
+    });
+
+    renderPurchaseHistory();
+}
+
+window.buyShopItem = function(itemId, price) {
+    window.playClickSound();
+    if (state.points < price) {
+        window.showNotification("포인트 부족", "보유 포인트가 부족합니다. 공부를 계속하여 포인트를 적립하세요.", "fa-circle-xmark");
+        return;
+    }
+
+    pendingPurchaseItemId = itemId;
+    pendingPurchasePrice = price;
+
+    document.getElementById("securityCodeInput").value = "";
+    document.getElementById("securityConfirmModal").classList.remove("hidden");
+    setTimeout(() => {
+        document.getElementById("securityCodeInput").focus();
+    }, 200);
+}
+
+window.closeSecurityModal = function() {
+    window.playClickSound();
+    document.getElementById("securityConfirmModal").classList.add("hidden");
+    pendingPurchaseItemId = null;
+    pendingPurchasePrice = null;
+}
+
+window.confirmPurchaseWithCode = async function() {
+    window.playClickSound();
+    const enteredCode = document.getElementById("securityCodeInput").value.trim();
+
+    if (!state.securityCode) {
+        state.securityCode = String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    if (enteredCode === state.securityCode) {
+        const itemId = pendingPurchaseItemId;
+        const price = pendingPurchasePrice;
+
+        document.getElementById("securityConfirmModal").classList.add("hidden");
+
+        state.points -= price;
+        if (!state.purchases) {
+            state.purchases = [];
+        }
+
+        const targetItem = SHOP_ITEMS.find(i => i.id === itemId);
+        const timestamp = new Date().toLocaleString('ko-KR');
+
+        state.purchases.unshift({
+            uuid: 'p-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+            id: itemId,
+            name: targetItem.name,
+            price: price,
+            date: timestamp,
+            received: false
+        });
+
+        await saveStateAndSyncPoints();
+        updateDashboardUI();
+        renderShop();
+        window.showNotification("구매 성공", `성공적으로 '${targetItem.name}' 을(를) 교환하였습니다. 수령완료 처리 시까지 소중히 대기해 주세요.`, "fa-circle-check");
+
+        pendingPurchaseItemId = null;
+        pendingPurchasePrice = null;
+    } else {
+        window.showNotification("인증 실패", "개인 보안 코드가 올바르지 않습니다. 다시 시도해 주세요.", "fa-triangle-exclamation");
+    }
+}
+
+function renderPurchaseHistory() {
+    const container = document.getElementById("purchaseHistory");
+    if (!state || !state.purchases || state.purchases.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">구매 내역이 없습니다.</p>';
+        return;
+    }
+
+    container.innerHTML = "";
+    state.purchases.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "bg-white/5 p-4 rounded-xl border border-white/10 mb-2 flex justify-between items-center gap-2 transition-opacity " + (p.received ? "opacity-50" : "");
+
+        const strikeClass = p.received ? "line-through text-slate-500 font-medium" : "text-white";
+        const badgeColor = p.received ? "bg-slate-700 text-slate-300" : "bg-emerald-600 text-white";
+        const badgeText = p.received ? "수령완료" : "발급완료";
+
+        div.innerHTML = `
+        <div>
+        <h5 class="font-bold text-sm ${strikeClass}">${p.name}</h5>
+        <p class="text-[10px] text-slate-400 mt-0.5">교환 일시: ${p.date}</p>
+        </div>
+        <div class="text-right">
+        <span class="text-xs ${badgeColor} px-2 py-0.5 rounded-full font-bold">${badgeText}</span>
+        <span class="block text-[10px] font-mono text-sky-300 mt-1">CODE-${Math.floor(Math.random() * 900000 + 100000)}</span>
+        </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// --- 관리자 제어부 구현 ---
+window.switchAdminCategory = function(category) {
+    window.playClickSound();
+    currentAdminCategory = category;
+
+    const tabs = ['status', 'security', 'purchases', 'products'];
+    tabs.forEach(cat => {
+        const btn = document.getElementById(`admin-cat-${cat}`);
+        if (cat === category) {
+            btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-sky-600 text-white shadow";
+        } else {
+            btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:bg-white/10";
+        }
+    });
+
+    document.querySelectorAll(".admin-panel").forEach(panel => {
+        panel.classList.add("hidden");
+    });
+
+    document.getElementById(`admin-panel-${category}`).classList.remove("hidden");
+
+    if (category === 'products') {
+        document.getElementById("adminSearchContainer").classList.add("hidden");
+    } else {
+        document.getElementById("adminSearchContainer").classList.remove("hidden");
+    }
+
+    renderAdminDashboard();
+}
+
+// 포인트 조정 모달 제어 전역 변수
+let pendingAdjustStudentUid = null;
+let pendingAdjustStudentId = null;
+
+// 포인트 조정 모달 오픈
+window.promptAdjustPoints = function(studentId, name, studentUid, currentPoints) {
+    window.playClickSound();
+    pendingAdjustStudentUid = studentUid;
+    pendingAdjustStudentId = studentId;
+    document.getElementById("adjustPointsTarget").innerText = `${studentId} ${name} 학생의 포인트를 조정합니다.`;
+    document.getElementById("adjustPointsInput").value = currentPoints;
+    document.getElementById("adjustPointsModal").classList.remove("hidden");
+};
+
+// 포인트 퀵 조정 단추 작동
+window.quickAdjustPoints = function(amount) {
+    window.playClickSound();
+    const input = document.getElementById("adjustPointsInput");
+    let val = parseInt(input.value) || 0;
+    val = Math.max(0, val + amount);
+    input.value = val;
+};
+
+// 포인트 조정 모달 닫기
+window.closeAdjustPointsModal = function() {
+    window.playClickSound();
+    document.getElementById("adjustPointsModal").classList.add("hidden");
+    pendingAdjustStudentUid = null;
+    pendingAdjustStudentId = null;
+};
+
+// 포인트 변경 사항 Firestore 최종 연동
+window.submitAdjustPoints = async function() {
+    window.playClickSound();
+    const newPoints = parseInt(document.getElementById("adjustPointsInput").value);
+    if (isNaN(newPoints) || newPoints < 0) {
+        window.showNotification("오류", "올바른 포인트 값을 입력해주세요 (0 이상).", "fa-triangle-exclamation");
+        return;
+    }
+
+    try {
+        // 학생의 개인 Firestore state 데이터 로드 및 포인트 갱신 보존
+        const stateDocRef = doc(db, 'artifacts', appId, 'users', pendingAdjustStudentUid, 'profile', 'state');
+        const snap = await getDoc(stateDocRef);
+        if (snap.exists()) {
+            const uState = snap.data();
+            uState.points = newPoints;
+            await setDoc(stateDocRef, uState);
+        }
+
+        // 실시간 랭킹 시스템 동기를 위해 퍼블릭 프로필 포인트 갱신 보존
+        const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', pendingAdjustStudentUid);
+        await updateDoc(publicDocRef, { points: newPoints });
+
+        document.getElementById("adjustPointsModal").classList.add("hidden");
+        window.showNotification("조정 완료", `${pendingAdjustStudentId} 학생의 포인트를 ${newPoints}P로 변경했습니다.`, "fa-circle-check");
+        renderAdminDashboard();
+    } catch (e) {
+        console.error("Adjust points error:", e);
+        window.showNotification("오류 발생", "포인트 조정 중 오류가 발생했습니다.", "fa-circle-xmark");
+    }
+};
+
+// 구매 물품 내역 삭제 대기 변수
+let pendingUnlinkPurchaseUid = null;
+let pendingUnlinkPurchaseStudentUid = null;
+let pendingUnlinkPurchasePrice = 0;
+let pendingUnlinkPurchaseItemName = "";
+
+// [구개 물품 취소 및 환불 모달 활성화]
+window.confirmDeletePurchase = function(studentId, studentName, studentUid, purchaseUuid, itemName, price) {
+    window.playClickSound();
+    pendingUnlinkPurchaseUid = purchaseUuid;
+    pendingUnlinkPurchaseStudentUid = studentUid;
+    pendingUnlinkPurchasePrice = price;
+    pendingUnlinkPurchaseItemName = itemName;
+
+    const modal = document.getElementById("customModal");
+    document.getElementById("modalTitle").innerText = "상품 구매 내역 삭제";
+    document.getElementById("modalMsg").innerText = `${studentId} ${studentName} 학생의 '${itemName}' 구매 내역을 삭제하시겠습니까?\n\n소모된 ${price}P를 학생에게 환불해 줄 것인지 선택할 수 있습니다.`;
+    document.getElementById("modalIcon").innerHTML = `<i class="fa-solid fa-trash-can text-rose-500"></i>`;
+
+    const btnArea = document.getElementById("modalButtons");
+    btnArea.innerHTML = `
+        <button onclick="closeNotification()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all">취소</button>
+        <button onclick="executeDeletePurchase(false)" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all">단순 삭제</button>
+        <button onclick="executeDeletePurchase(true)" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all">환불 후 삭제</button>
+    `;
+    modal.classList.remove("hidden");
+};
+
+// [실제 구매 취소 연동 처리 기능]
+window.executeDeletePurchase = async function(isRefund) {
+    window.playClickSound();
+    try {
+        const stateDocRef = doc(db, 'artifacts', appId, 'users', pendingUnlinkPurchaseStudentUid, 'profile', 'state');
+        const snap = await getDoc(stateDocRef);
+        if (snap.exists()) {
+            const uState = snap.data();
+            
+            // 고유 식별자 기준으로 어레이 필터링
+            uState.purchases = uState.purchases.filter(p => p.uuid !== pendingUnlinkPurchaseUid && p.date !== pendingUnlinkPurchaseUid);
+            
+            let message = `'${pendingUnlinkPurchaseItemName}' 구매 내역을 삭제했습니다.`;
+            
+            // 포인트 환불 연동일 때
+            if (isRefund) {
+                uState.points += pendingUnlinkPurchasePrice;
+                message = `'${pendingUnlinkPurchaseItemName}' 교환 건을 취소하고 ${pendingUnlinkPurchasePrice}P를 환불 완료했습니다.`;
+                
+                // 퍼블릭 실시간 데이터도 실시간 동기화 전송
+                const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', pendingUnlinkPurchaseStudentUid);
+                await updateDoc(publicDocRef, { points: uState.points });
+            }
+            
+            await setDoc(stateDocRef, uState);
+            
+            // 로컬 모니터링 세션과 연계된 타겟일 시 반영
+            if (currentUserId === pendingUnlinkPurchaseStudentUid) {
+                state = uState;
+                updateDashboardUI();
+            }
+
+            document.getElementById("customModal").classList.add("hidden");
+            window.showNotification("처리 완료", message, "fa-circle-check");
+            
+            // 초기화
+            pendingUnlinkPurchaseUid = null;
+            pendingUnlinkPurchaseStudentUid = null;
+            pendingUnlinkPurchasePrice = 0;
+            pendingUnlinkPurchaseItemName = "";
+
+            renderAdminDashboard();
+        }
+    } catch(e) {
+        console.error("Delete purchase error:", e);
+        window.showNotification("오류 발생", "구매 취소 처리 도중 문제가 발생했습니다.", "fa-circle-xmark");
+    }
+};
+
+window.renderAdminDashboard = async function() {
+    if (!isUserAdmin) return;
+    const searchWord = document.getElementById("adminSearchInput").value.trim().toLowerCase();
+    const todayStr = getTodayString();
+
+    // 1. 학생 현황 및 구글 계정 관리 탭
+    if (currentAdminCategory === 'status') {
+        const tableBody = document.getElementById("adminStudentTableBody");
+        tableBody.innerHTML = "";
+
+        for (let i = 1; i <= STUDENT_COUNT; i++) {
+            const studentId = "202" + String(i).padStart(2, '0');
+            const studentName = STUDENT_NAMES[studentId] || "";
+
+            if (searchWord && !studentId.includes(searchWord) && !studentName.toLowerCase().includes(searchWord)) {
+                continue;
+            }
+
+            let foundGlobal = cachedGlobalUsers.find(u => u.studentId === studentId);
+            const attendedToday = foundGlobal ? "출석 완료" : "미출석";
+            const currentPoints = foundGlobal ? foundGlobal.points : 0;
+            const googleEmail = foundGlobal ? foundGlobal.email : "미연동 (가입대기)";
+            const studentUid = foundGlobal ? foundGlobal.id : null;
+
+            const tr = document.createElement("tr");
+            tr.className = "border-b border-white/5 hover:bg-white/5 transition-colors";
+            
+            let actionBtn = "-";
+            if (studentUid) {
+                actionBtn = `<button onclick="confirmUnlinkStudent('${studentId}', '${studentName}', '${studentUid}')" class="btn-active-scale bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow transition-all">연동 해제</button>`;
+            }
+
+            // 포인트 간편 조정을 위한 수정 전이 셀 렌더링
+            let pointsCellDisplay = `${currentPoints} P`;
+            if (studentUid) {
+                pointsCellDisplay = `
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold">${currentPoints} P</span>
+                    <button onclick="promptAdjustPoints('${studentId}', '${studentName}', '${studentUid}', ${currentPoints})" class="text-sky-400 hover:text-sky-300 transition-colors p-1" title="포인트 조정">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                </div>
+                `;
+            }
+
+            tr.innerHTML = `
+            <td class="p-4 font-bold text-slate-300">${studentId} ${studentName}</td>
+            <td class="p-4 text-xs font-bold text-sky-400">${attendedToday}</td>
+            <td class="p-4">실시간 확인가능</td>
+            <td class="p-4 text-slate-400 font-mono text-xs max-w-xs truncate" title="${googleEmail}">${googleEmail}</td>
+            <td class="p-4">${pointsCellDisplay}</td>
+            <td class="p-4 text-center">${actionBtn}</td>
+            `;
+            tableBody.appendChild(tr);
+        }
+    }
+
+    // 2. 보안 코드 관리 탭
+    else if (currentAdminCategory === 'security') {
+        const tableBody = document.getElementById("adminSecurityTableBody");
+        tableBody.innerHTML = "";
+
+        for (let i = 1; i <= STUDENT_COUNT; i++) {
+            const studentId = "202" + String(i).padStart(2, '0');
+            const studentName = STUDENT_NAMES[studentId] || "";
+
+            if (searchWord && !studentId.includes(searchWord) && !studentName.toLowerCase().includes(searchWord)) {
+                continue;
+            }
+
+            let foundGlobal = cachedGlobalUsers.find(u => u.studentId === studentId);
+            const securityCode = foundGlobal ? foundGlobal.securityCode : "미연동";
+            const studentUid = foundGlobal ? foundGlobal.id : null;
+
+            let renewBtn = "-";
+            if (studentUid) {
+                renewBtn = `<button onclick="regenerateStudentSecurityCode('${studentUid}', '${studentId}')" class="btn-active-scale bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow transition-all">재발급</button>`;
+            }
+
+            const tr = document.createElement("tr");
+            tr.className = "border-b border-white/5 hover:bg-white/5 transition-colors";
+            tr.innerHTML = `
+            <td class="p-4 font-bold text-slate-300">${studentId} ${studentName}</td>
+            <td class="p-4 font-mono font-bold text-lg text-sky-400 tracking-wider">${securityCode}</td>
+            <td class="p-4 text-center">${renewBtn}</td>
+            `;
+            tableBody.appendChild(tr);
+        }
+    }
+
+    // 3. 학생 전체 구매 물품 내역
+    else if (currentAdminCategory === 'purchases') {
+        const tableBody = document.getElementById("adminPurchasesTableBody");
+        tableBody.innerHTML = "";
+        
+        let allPurchases = [];
+        cachedGlobalUsers.forEach(user => {
+            if (user.id) {
+                const userDocRef = doc(db, 'artifacts', appId, 'users', user.id, 'profile', 'state');
+                getDoc(userDocRef).then((snap) => {
+                    if (snap.exists()) {
+                        const sData = snap.data();
+                        if (sData.purchases && sData.purchases.length > 0) {
+                            sData.purchases.forEach(p => {
+                                allPurchases.push({
+                                    studentId: sData.studentId,
+                                    studentName: STUDENT_NAMES[sData.studentId] || "게스트",
+                                    itemName: p.name,
+                                    price: p.price,
+                                    date: p.date,
+                                    uuid: p.uuid || p.date,
+                                    received: p.received || false,
+                                    uid: user.id
+                                });
+                            });
+                            allPurchases.sort((a, b) => new Date(b.date) - new Date(a.date));
+                            updateAdminPurchasesDOM(allPurchases, searchWord);
+                        }
+                    }
+                });
+            }
+        });
+
+        tableBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-500">구매 이력을 동기화하고 있습니다...</td></tr>`;
+    }
+
+    // 4. 상품 관리 테이블
+    else if (currentAdminCategory === 'products') {
+        renderAdminProducts();
+    }
+}
+
+// 구매 목록 테이블 실시간 주입 헬퍼 (삭제 취소 이벤트 버튼 동적 바인딩 추가)
+function updateAdminPurchasesDOM(purchases, searchWord) {
+    const tableBody = document.getElementById("adminPurchasesTableBody");
+    if (!tableBody) return;
+    
+    let filtered = purchases;
+    if (searchWord) {
+        filtered = purchases.filter(p => 
+            p.studentId.includes(searchWord) || 
+            p.studentName.toLowerCase().includes(searchWord) ||
+            p.itemName.toLowerCase().includes(searchWord)
+        );
+    }
+
+    if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">기록된 구매 목록이 없습니다.</td></tr>`;
+        return;
+    }
+
+    tableBody.innerHTML = "";
+    filtered.forEach(p => {
+        const displayName = p.studentName === "-" ? p.studentId : `${p.studentId} ${p.studentName}`;
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-white/5 hover:bg-white/5 transition-all " + (p.received ? "opacity-50" : "");
+        const strikeClass = p.received ? "line-through text-slate-500" : "";
+
+        tr.innerHTML = `
+        <td class="p-4 font-bold text-white ${strikeClass}">${displayName}</td>
+        <td class="p-4 font-semibold text-sky-300 ${strikeClass}">${p.itemName}</td>
+        <td class="p-4 text-center text-amber-400 font-bold ${strikeClass}">${p.price} P</td>
+        <td class="p-4 text-slate-400 text-xs ${strikeClass}">${p.date}</td>
+        <td class="p-4 text-center">
+          <input type="checkbox" onchange="toggleAdminPurchaseReceived('${p.uid}', '${p.uuid}')" ${p.received ? 'checked' : ''} class="w-5 h-5 accent-sky-600 rounded cursor-pointer transition-transform active:scale-90">
+        </td>
+        <td class="p-4 text-center">
+          <button onclick="confirmDeletePurchase('${p.studentId}', '${p.studentName}', '${p.uid}', '${p.uuid}', '${p.itemName}', ${p.price})" class="btn-active-scale bg-rose-500 hover:bg-rose-600 text-white rounded-lg p-1.5 transition-all text-xs" title="구매 취소">
+              <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </td>
+        `;
+        tableBody.appendChild(tr);
+    });
+}
+
+// [구글 계정 연동 전격 해제 액션]
+window.confirmUnlinkStudent = function(studentId, name, studentUid) {
+    const modal = document.getElementById("customModal");
+    document.getElementById("modalTitle").innerText = "구글 계정 연동 해제";
+    document.getElementById("modalMsg").innerText = `${studentId} ${name} 학생의 구글 계정 연동을 완전히 끊으시겠습니까?\n\n연동 해제 시 기존 공부 기록 및 잔여 포인트가 완전히 포맷되며, 학생은 새로운 구글 계정으로 다시 학번 연동을 진행할 수 있게 됩니다.`;
+    document.getElementById("modalIcon").innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-500"></i>`;
+
+    const btnArea = document.getElementById("modalButtons");
+    btnArea.innerHTML = `
+        <button onclick="closeNotification()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-5 rounded-xl transition-all">취소</button>
+        <button onclick="executeUnlinkStudent('${studentUid}')" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm py-2.5 px-5 rounded-xl shadow-md transition-all">연동 해제 승인</button>
+    `;
+    modal.classList.remove("hidden");
+}
+
+window.executeUnlinkStudent = async function(studentUid) {
+    window.playClickSound();
+    try {
+        const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', studentUid);
+        await deleteDoc(publicDocRef);
+
+        const stateDocRef = doc(db, 'artifacts', appId, 'users', studentUid, 'profile', 'state');
+        await deleteDoc(stateDocRef);
+
+        document.getElementById("customModal").classList.add("hidden");
+        window.showNotification("연동 해제 완료", "성공적으로 학생 구글 연동 관계를 소멸 처리하였습니다.", "fa-circle-check");
+        renderAdminDashboard();
+    } catch (e) {
+        console.error("Unlink error:", e);
+        window.showNotification("오류 발생", "연동 해제 도중 오류가 발생했습니다.", "fa-circle-xmark");
+    }
+}
+
+// [보안코드 실시간 강제 재발급 및 생성 액션]
+window.regenerateStudentSecurityCode = async function(studentUid, studentId) {
+    window.playClickSound();
+    const newCode = String(Math.floor(1000 + Math.random() * 9000));
+    try {
+        const stateDocRef = doc(db, 'artifacts', appId, 'users', studentUid, 'profile', 'state');
+        const stateSnap = await getDoc(stateDocRef);
+        if (stateSnap.exists()) {
+            const uState = stateSnap.data();
+            uState.securityCode = newCode;
+            await setDoc(stateDocRef, uState);
+
+            const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', studentUid);
+            await updateDoc(publicDocRef, { securityCode: newCode });
+
+            window.showNotification("재발급 완료", `${studentId} 학생의 보안코드가 [${newCode}] (으)로 실시간 재갱신되었습니다.`, "fa-key");
+            renderAdminDashboard();
+        }
+    } catch (e) {
+        console.error("Security code regen error:", e);
+        window.showNotification("오류 발생", "보안코드 재발급 중 오류가 발생했습니다.", "fa-circle-xmark");
+    }
+}
+
+function renderAdminProducts() {
+    const tableBody = document.getElementById("adminProductsTableBody");
+    tableBody.innerHTML = "";
+
+    SHOP_ITEMS.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-white/5 hover:bg-white/5 transition-colors";
+        
+        tr.innerHTML = `
+        <td class="p-4 text-center text-xl text-sky-400">
+            <i class="fa-solid ${item.icon}"></i>
+        </td>
+        <td class="p-4">
+            <input type="text" id="edit-name-${item.id}" value="${item.name}" class="w-full p-2 text-xs rounded bg-slate-900/60 border border-slate-700 text-white font-bold outline-none focus:ring-2 focus:ring-sky-500">
+        </td>
+        <td class="p-4">
+            <input type="number" id="edit-price-${item.id}" value="${item.price}" min="0" class="w-full p-2 text-xs rounded bg-slate-900/60 border border-slate-700 text-white font-bold outline-none focus:ring-2 focus:ring-sky-500">
+        </td>
+        <td class="p-4">
+            <input type="text" id="edit-desc-${item.id}" value="${item.desc}" class="w-full p-2 text-xs rounded bg-slate-900/60 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-sky-500">
+        </td>
+        <td class="p-4 text-center">
+            <button onclick="updateShopItem('${item.id}')" class="btn-active-scale bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg shadow-md transition-all">수정</button>
+        </td>
+        `;
+        tableBody.appendChild(tr);
+    });
+}
+
+// --- 관리자 상품 수정 (Cloud Firestore 연동 영구 실시간 보존 완료) ---
+window.updateShopItem = async function(id) {
+    window.playClickSound();
+    const newName = document.getElementById(`edit-name-${id}`).value.trim();
+    const newPrice = parseInt(document.getElementById(`edit-price-${id}`).value);
+    const newDesc = document.getElementById(`edit-desc-${id}`).value.trim();
+
+    if (!newName) {
+        window.showNotification("수정 실패", "상품 이름은 필수 입력 사항입니다.", "fa-triangle-exclamation");
+        return;
+    }
+    if (isNaN(newPrice) || newPrice < 0) {
+        window.showNotification("수정 실패", "유효한 가격 수치를 설정해 주세요.", "fa-triangle-exclamation");
+        return;
+    }
+
+    const item = SHOP_ITEMS.find(i => i.id === id);
+    if (item) {
+        item.name = newName;
+        item.price = newPrice;
+        item.desc = newDesc;
+        
+        try {
+            // Firestore 공용 컬렉션에 실시간 가격 정보 영구 세이브 (동시 연동 완료)
+            const shopDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'shop', 'products');
+            await setDoc(shopDocRef, { items: SHOP_ITEMS });
+
+            window.showNotification("수정 완료", `상품의 정보가 서버 데이터베이스에 영구 반영되었습니다.`, "fa-circle-check");
+            renderAdminProducts();
+        } catch (e) {
+            console.error("Shop product update error:", e);
+            window.showNotification("오류 발생", "서버 저장 도중 문제가 발생했습니다.", "fa-circle-xmark");
+        }
+    }
+}
+
+window.filterAdminStudents = function() {
+    renderAdminDashboard();
+}
+
+// --- 관리자 물품 실제 전달(수령완료) 실시간 토글 제어 시스템 ---
+window.toggleAdminPurchaseReceived = async function(studentUid, purchaseUuid) {
+    window.playClickSound();
+    try {
+        const stateDocRef = doc(db, 'artifacts', appId, 'users', studentUid, 'profile', 'state');
+        const snap = await getDoc(stateDocRef);
+        if (snap.exists()) {
+            const uState = snap.data();
+            const purchase = uState.purchases.find(p => p.uuid === purchaseUuid || p.date === purchaseUuid);
+            if (purchase) {
+                purchase.received = !purchase.received;
+                await setDoc(stateDocRef, uState);
+                window.playSuccessSound();
+                renderAdminDashboard();
+            }
+        }
+    } catch(e) {
+        console.error("Toggle received error:", e);
+    }
+}
+
+// --- 보조 시간 변환 유틸리티 ---
+function formatSecondsToHMS(secs) {
+    const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+    const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+    const s = String(secs % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+}
+
+function formatSecondsToHM(secs) {
+    if (secs === 0) return "0분";
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    return h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+}
+
+// --- 오늘 날짜 문자열 획득 ---
+function getTodayString() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+</script>
+
+<!-- window.onload 최적화 -->
+<script>
+window.onload = function() {
+    if (typeof window.updateClock === 'function') {
+        window.updateClock();
+    }
+    setInterval(function() {
+        if (typeof window.updateClock === 'function') {
+            window.updateClock();
+        }
+    }, 1000);
+};
+</script>
+</body>
+</html>
